@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Sabvoton Controller</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #080b0f;
+  --panel: #0d1117;
+  --border: #1c2333;
+  --accent: #00d4ff;
+  --green: #00ff88;
+  --yellow: #ffd700;
+  --red: #ff4060;
+  --text: #cdd9e5;
+  --muted: #465060;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--text); font-family: 'Rajdhani', sans-serif; font-size: 15px; }
+
+/* HEADER */
+header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 20px; height: 56px;
+  background: var(--panel); border-bottom: 1px solid var(--accent);
+  position: sticky; top: 0; z-index: 50;
+  box-shadow: 0 0 20px rgba(0,212,255,0.08);
+}
+.logo { font-family: 'Share Tech Mono', monospace; font-size: 17px; color: var(--accent); letter-spacing: 3px; }
+.logo b { color: #ff6b35; }
+.hright { display: flex; align-items: center; gap: 10px; }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
+.dot.on { background: var(--green); box-shadow: 0 0 8px var(--green); animation: blink 2s infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.4} }
+.stxt { font-family: 'Share Tech Mono', monospace; font-size: 12px; color: var(--muted); }
+.stxt.on { color: var(--green); }
+button { cursor: pointer; font-family: 'Rajdhani', sans-serif; font-weight: 700; letter-spacing: 1px; border: none; border-radius: 3px; padding: 7px 14px; font-size: 13px; transition: all .2s; }
+.btn-primary { background: var(--accent); color: #000; }
+.btn-primary:hover { box-shadow: 0 0 16px rgba(0,212,255,.5); }
+.btn-primary.on { background: var(--green); color: #000; }
+.btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+.btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+.btn-red { background: transparent; border: 1px solid var(--red); color: var(--red); }
+.btn-red:hover { background: rgba(255,64,96,.1); }
+
+/* LIVE BAR */
+.livebar {
+  display: flex; gap: 0; background: var(--panel);
+  border-bottom: 1px solid var(--border);
+}
+.lm { padding: 10px 20px; border-right: 1px solid var(--border); min-width: 110px; }
+.lm-label { font-family: 'Share Tech Mono', monospace; font-size: 9px; color: var(--muted); letter-spacing: 1.5px; text-transform: uppercase; }
+.lm-val { font-family: 'Share Tech Mono', monospace; font-size: 22px; color: var(--accent); line-height: 1.1; }
+.lm-val.warn { color: var(--yellow); }
+.lm-val.hot { color: var(--red); }
+.lm-unit { font-family: 'Share Tech Mono', monospace; font-size: 10px; color: var(--muted); }
+
+/* LAYOUT */
+.layout { display: flex; height: calc(100vh - 56px - 60px); }
+.sidebar { width: 210px; background: var(--panel); border-right: 1px solid var(--border); overflow-y: auto; flex-shrink: 0; }
+.nav { padding: 12px 0; }
+.nav-section { font-family: 'Share Tech Mono', monospace; font-size: 9px; color: var(--muted); letter-spacing: 2px; padding: 8px 16px 4px; }
+.nav-item { padding: 9px 16px; color: var(--muted); font-size: 14px; font-weight: 500; cursor: pointer; border-left: 3px solid transparent; transition: all .15s; }
+.nav-item:hover { color: var(--text); background: rgba(0,212,255,.04); }
+.nav-item.active { color: var(--accent); border-left-color: var(--accent); background: rgba(0,212,255,.07); }
+.nav-div { height: 1px; background: var(--border); margin: 6px 16px; }
+.main { flex: 1; overflow-y: auto; padding: 20px; }
+
+/* PANELS */
+.panel { display: none; }
+.panel.show { display: block; }
+
+/* CONNECT SCREEN */
+.splash { text-align: center; padding: 80px 20px; }
+.splash-icon { font-size: 60px; margin-bottom: 20px; animation: bob 3s ease-in-out infinite; }
+@keyframes bob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+.splash-title { font-family: 'Share Tech Mono', monospace; font-size: 22px; color: var(--accent); letter-spacing: 3px; margin-bottom: 10px; }
+.splash-sub { color: var(--muted); font-size: 14px; margin-bottom: 28px; }
+.splash .btn-primary { font-size: 15px; padding: 12px 28px; }
+
+/* QUICK ACTIONS */
+.qa { background: var(--panel); border: 1px solid var(--border); border-radius: 4px; padding: 16px 20px; margin-top: 16px; }
+.qa-title { font-family: 'Share Tech Mono', monospace; font-size: 9px; color: var(--muted); letter-spacing: 2px; margin-bottom: 12px; }
+.qa-btns { display: flex; gap: 10px; flex-wrap: wrap; }
+
+/* REGISTER GROUPS */
+.group { background: var(--panel); border: 1px solid var(--border); border-radius: 4px; margin-bottom: 12px; overflow: hidden; }
+.group-hdr { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; background: rgba(255,255,255,.02); border-bottom: 1px solid var(--border); cursor: pointer; user-select: none; }
+.group-name { font-size: 13px; font-weight: 700; letter-spacing: .5px; }
+.group-arr { color: var(--muted); font-size: 11px; }
+.reg-row { display: grid; grid-template-columns: 56px 1fr 100px 120px 34px; gap: 10px; align-items: center; padding: 7px 16px; border-bottom: 1px solid rgba(28,35,51,.6); }
+.reg-row:last-child { border-bottom: none; }
+.reg-row:hover { background: rgba(0,212,255,.02); }
+.reg-num { font-family: 'Share Tech Mono', monospace; font-size: 11px; color: var(--muted); }
+.reg-name { font-size: 13px; font-weight: 600; }
+.reg-desc { font-size: 11px; color: var(--muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.reg-val { font-family: 'Share Tech Mono', monospace; font-size: 13px; color: var(--accent); text-align: right; }
+.badge { display: inline-block; font-family: 'Share Tech Mono', monospace; font-size: 9px; padding: 1px 5px; border-radius: 2px; margin-left: 5px; vertical-align: middle; }
+.badge.c { background: rgba(0,255,136,.1); color: var(--green); border: 1px solid rgba(0,255,136,.2); }
+.badge.g { background: rgba(255,215,0,.1); color: var(--yellow); border: 1px solid rgba(255,215,0,.2); }
+.badge.d { background: rgba(255,64,96,.1); color: var(--red); border: 1px solid rgba(255,64,96,.2); }
+.reg-input { background: rgba(0,212,255,.05); border: 1px solid var(--border); border-radius: 3px; color: var(--text); font-family: 'Share Tech Mono', monospace; font-size: 12px; padding: 4px 7px; width: 100%; outline: none; }
+.reg-input:focus { border-color: var(--accent); }
+.reg-input:disabled { opacity: .3; cursor: not-allowed; }
+.reg-wbtn { background: transparent; border: 1px solid var(--accent); color: var(--accent); width: 30px; height: 28px; border-radius: 3px; font-size: 15px; display: flex; align-items: center; justify-content: center; padding: 0; }
+.reg-wbtn:hover { background: rgba(0,212,255,.1); }
+.reg-wbtn:disabled { opacity: .25; border-color: var(--muted); color: var(--muted); cursor: not-allowed; }
+.legend { display: flex; gap: 14px; margin-bottom: 14px; flex-wrap: wrap; }
+.legend-item { display: flex; align-items: center; gap: 5px; font-size: 13px; }
+
+/* BACKUP */
+.bkp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.bkp-card { background: var(--panel); border: 1px solid var(--border); border-radius: 4px; padding: 18px; }
+.bkp-card h3 { font-size: 14px; font-weight: 700; letter-spacing: 1px; color: var(--accent); margin-bottom: 10px; }
+.bkp-list { display: flex; flex-direction: column; gap: 6px; max-height: 280px; overflow-y: auto; }
+.bkp-file { display: flex; align-items: center; justify-content: space-between; padding: 7px 10px; background: rgba(255,255,255,.02); border: 1px solid var(--border); border-radius: 3px; font-family: 'Share Tech Mono', monospace; font-size: 11px; }
+
+/* TOAST */
+#toast { position: fixed; bottom: 20px; right: 20px; padding: 11px 18px; background: var(--panel); border-left: 3px solid var(--accent); border-radius: 3px; font-family: 'Share Tech Mono', monospace; font-size: 12px; box-shadow: 0 4px 20px rgba(0,0,0,.5); z-index: 999; opacity: 0; transform: translateY(20px); transition: all .25s; pointer-events: none; }
+#toast.show { opacity: 1; transform: translateY(0); }
+#toast.ok { border-left-color: var(--green); color: var(--green); }
+#toast.err { border-left-color: var(--red); color: var(--red); }
+#toast.info { border-left-color: var(--accent); color: var(--accent); }
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 4px; } ::-webkit-scrollbar-track { background: var(--bg); } ::-webkit-scrollbar-thumb { background: var(--border); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">SABVOTON<b>//</b>CTRL</div>
+  <div class="hright">
+    <div class="dot" id="dot"></div>
+    <div class="stxt" id="stxt">DISCONNECTED</div>
+    <button class="btn-primary" id="connbtn" onclick="doConnect()">CONNECT</button>
+    <button class="btn-outline" onclick="doBackup()">BACKUP</button>
+    <button class="btn-red" onclick="doStop()">STOP SERVER</button> 
+  </div>
+</header>
+
+<div class="livebar">
+  <div class="lm"><div class="lm-label">Battery</div><div class="lm-val" id="l2749">--</div><div class="lm-unit">V</div></div>
+  <div class="lm"><div class="lm-label">Speed</div><div class="lm-val" id="l2757">--</div><div class="lm-unit">RPM</div></div>
+  <div class="lm"><div class="lm-label">Ctrl Temp</div><div class="lm-val" id="l2754">--</div><div class="lm-unit">DEG C</div></div>
+  <div class="lm"><div class="lm-label">Motor Temp</div><div class="lm-val" id="l2755">--</div><div class="lm-unit">DEG C</div></div>
+  <div class="lm"><div class="lm-label">Throttle</div><div class="lm-val" id="l2759">--</div><div class="lm-unit">V</div></div>
+  <div class="lm"><div class="lm-label">Torque CMD</div><div class="lm-val" id="l2752">--</div><div class="lm-unit">A</div></div>
+  <div class="lm"><div class="lm-label">Status</div><div class="lm-val" id="l2748">--</div><div class="lm-unit">FLAGS</div></div>
+  <div class="lm"><div class="lm-label">Motor Rs</div><div class="lm-val" id="l2632">--</div><div class="lm-unit">mOhm</div></div>
+  <div class="lm"><div class="lm-label">Motor Ls</div><div class="lm-val" id="l2633">--</div><div class="lm-unit">uH</div></div>
+</div>
+
+<div class="layout">
+  <div class="sidebar">
+    <div class="nav">
+      <div class="nav-section">NAVIGATION</div>
+      <div class="nav-item active" id="nav-dash" onclick="goPanel('dash')">Dashboard</div>
+      <div class="nav-item" id="nav-regs" onclick="goPanel('regs')">All Registers</div>
+      <div class="nav-div"></div>
+      <div class="nav-section">QUICK ACCESS</div>
+      <div class="nav-item" onclick="goGroup('Current and Voltage')">Current and Voltage</div>
+      <div class="nav-item" onclick="goGroup('Throttle')">Throttle</div>
+      <div class="nav-item" onclick="goGroup('Motor Parameters')">Motor Parameters</div>
+      <div class="nav-item" onclick="goGroup('Control Loop PID')">PID Tuning</div>
+      <div class="nav-item" onclick="goGroup('Speed and Performance')">Speed</div>
+      <div class="nav-item" onclick="goGroup('Temperature')">Temperature</div>
+      <div class="nav-div"></div>
+      <div class="nav-item" id="nav-bkp" onclick="goPanel('bkp')">Backup / Restore</div>
+      <div class="nav-item" id="nav-log" onclick="goPanel('log')">Data Logger</div>
+    </div>
+  </div>
+
+  <div class="main">
+
+      <!-- DASHBOARD -->
+      <div class="panel show" id="panel-dash">
+          <div class="splash" id="splash">
+              <div class="splash-icon">&#9889;</div>
+              <div class="splash-title">SABVOTON CONTROLLER</div>
+              <div class="splash-sub">Make sure controller is powered on and USB cable is connected</div>
+              <button class="btn-primary" onclick="doConnect()">CONNECT TO CONTROLLER</button>
+          </div>
+          <div id="dash-content" style="display:none">
+              <div class="qa">
+                  <div class="qa-title">QUICK ACTIONS</div>
+                  <div class="qa-btns">
+                      <button class="btn-primary" onclick="goPanel('regs')">EDIT REGISTERS</button>
+                      <button class="btn-outline" onclick="doBackup()">BACKUP NOW</button>
+                      <button class="btn-outline" onclick="goPanel('bkp')">MANAGE BACKUPS</button>
+                      <button class="btn-outline" onclick="loadRegs()">REFRESH VALUES</button>
+                  </div>
+              </div>
+          </div>
+      </div>
+
+      <!-- REGISTERS -->
+      <div class="panel" id="panel-regs">
+          <div class="legend">
+              <div class="legend-item"><span class="badge c">OK</span> Confirmed register</div>
+              <div class="legend-item"><span class="badge g">?</span> Guessed register</div>
+              <div class="legend-item"><span class="badge d">!</span> Dangerous - do not change</div>
+          </div>
+          <div id="groups">
+              <div style="color:var(--muted);font-family:'Share Tech Mono',monospace;font-size:13px;">Connect to controller first...</div>
+          </div>
+      </div>
+
+      <!-- BACKUP -->
+      <div class="panel" id="panel-bkp">
+          <div class="bkp-grid">
+              <div class="bkp-card">
+                  <h3>CREATE BACKUP</h3>
+                  <p style="color:var(--muted);font-size:13px;margin-bottom:14px;">Save all current settings to a JSON file on your Desktop.</p>
+                  <button class="btn-primary" onclick="doBackup()">CREATE BACKUP NOW</button>
+              </div>
+              <div class="bkp-card">
+                  <h3>RESTORE FROM BACKUP</h3>
+                  <p style="color:var(--muted);font-size:13px;margin-bottom:10px;">Choose a backup to restore:</p>
+                  <div class="bkp-list" id="bkplist"><div style="color:var(--muted);font-size:11px;font-family:'Share Tech Mono',monospace;">No backups yet</div></div>
+              </div>
+          </div>
+      </div>
+
+      <!-- LOGGER -->
+      <div class="panel" id="panel-log">
+          <div style="background:var(--panel);border:1px solid var(--border);border-radius:4px;padding:20px;margin-bottom:14px;">
+              <div style="font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:2px;margin-bottom:12px;">DATA LOGGER</div>
+              <p style="color:var(--muted);font-size:13px;margin-bottom:16px;">Records all live registers (2748-2773) to a CSV file on your Desktop. Use this while riding to figure out what the unknown registers do.</p>
+              <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+                  <button class="btn-primary" id="logStartBtn" onclick="startLog()">START LOGGING</button>
+                  <button class="btn-red" id="logStopBtn" onclick="stopLog()" style="display:none">STOP LOGGING</button>
+                  <div style="font-family:'Share Tech Mono',monospace;font-size:12px;color:var(--muted);" id="logStatus">Not logging</div>
+              </div>
+          </div>
+          <div style="background:var(--panel);border:1px solid var(--border);border-radius:4px;padding:20px;">
+              <div style="font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:2px;margin-bottom:12px;">LIVE LOG PREVIEW</div>
+              <div id="logPreview" style="font-family:'Share Tech Mono',monospace;font-size:12px;color:var(--text);display:grid;grid-template-columns:repeat(4,1fr);gap:8px;"></div>
+          </div>
+      </div>
+
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+var isConn = false;
+var regsData = {};
+var liveTimer = null;
+
+// ── Toast ──
+function toast(msg, type) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'show ' + (type || 'info');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(function() { t.className = ''; }, 3000);
+}
+
+function doStop() {
+    if (!confirm('Stop the server?')) return;
+    fetch('/api/stop', { method: 'POST' })
+        .then(function () {
+            document.body.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100vh;font-family:Share Tech Mono,monospace;color:#00d4ff;font-size:24px;">SERVER STOPPED</div>';
+        });
+    }
+
+// ── Panels ──
+function goPanel(name) {
+  document.querySelectorAll('.panel').forEach(function(p) { p.classList.remove('show'); });
+  document.querySelectorAll('.nav-item').forEach(function(n) { n.classList.remove('active'); });
+  document.getElementById('panel-' + name).classList.add('show');
+  var nav = document.getElementById('nav-' + name);
+  if (nav) nav.classList.add('active');
+  if (name === 'bkp') loadBkpList();
+}
+
+function goGroup(name) {
+  goPanel('regs');
+  setTimeout(function() {
+    var el = document.getElementById('grp-' + name);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 150);
+}
+
+// ── Connect ──
+function doConnect() {
+  toast('Connecting...', 'info');
+  fetch('/api/connect', { method: 'POST' })
+    .then(function(r) { return r.json(); })
+    .then(function(d) {
+      if (d.ok) {
+        isConn = true;
+        document.getElementById('dot').className = 'dot on';
+        document.getElementById('stxt').textContent = 'CONNECTED';
+        document.getElementById('stxt').className = 'stxt on';
+        document.getElementById('connbtn').textContent = 'CONNECTED';
+        document.getElementById('connbtn').className = 'btn-primary on';
+        document.getElementById('splash').style.display = 'none';
+        document.getElementById('dash-content').style.display = 'block';
+        toast('Connected!', 'ok');
+        loadRegs();
+        startLive();
+      } else {
+        toast('Failed: ' + (d.error || 'no answer'), 'err');
+      }
+    })
+    .catch(function(e) { toast('Error: ' + e.message, 'err'); });
+}
+
+// ── Live updates ──
+function startLive() {
+  if (liveTimer) clearInterval(liveTimer);
+  liveTimer = setInterval(fetchLive, 2000);
+  fetchLive();
+}
+
+function fetchLive() {
+  if (!isConn) return;
+  fetch('/api/live')
+    .then(function(r) { return r.json(); })
+    .then(function(d) {
+      for (var reg in d) {
+        var el = document.getElementById('l' + reg);
+        if (!el) continue;
+        var v = d[reg].value;
+        el.textContent = v !== null ? v : '--';
+        el.className = 'lm-val';
+        if (reg == '2754' || reg == '2755') {
+          if (v > 80) el.className = 'lm-val hot';
+          else if (v > 60) el.className = 'lm-val warn';
+        }
+        if (reg == '2749' && v < 60) el.className = 'lm-val warn';
+      }
+    })
+    .catch(function() {});
+}
+
+// ── Load all registers ──
+function loadRegs() {
+  if (!isConn) return;
+  toast('Loading registers...', 'info');
+  fetch('/api/registers')
+    .then(function(r) { return r.json(); })
+    .then(function(d) {
+      regsData = d.regs;
+      buildGroups(d.regs, d.groups);
+      toast('Registers loaded', 'ok');
+    })
+    .catch(function(e) { toast('Load error: ' + e.message, 'err'); });
+}
+
+function buildGroups(regs, groups) {
+  var container = document.getElementById('groups');
+  container.innerHTML = '';
+  for (var gname in groups) {
+    var regList = groups[gname];
+    var card = document.createElement('div');
+    card.className = 'group';
+    card.id = 'grp-' + gname;
+    var hdr = document.createElement('div');
+    hdr.className = 'group-hdr';
+    hdr.innerHTML = '<span class="group-name">' + gname + '</span><span class="group-arr">&#9660;</span>';
+    var bodyEl = document.createElement('div');
+    bodyEl.id = 'gbody-' + gname;
+    (function(b, h) {
+      h.onclick = function() {
+        b.style.display = b.style.display === 'none' ? '' : 'none';
+        h.querySelector('.group-arr').innerHTML = b.style.display === 'none' ? '&#9654;' : '&#9660;';
+      };
+    })(bodyEl, hdr);
+    for (var i = 0; i < regList.length; i++) {
+      var reg = regList[i];
+      var info = regs[reg];
+      if (!info) continue;
+      var bc = info.status === 'confirmed' ? 'c' : info.status === 'danger' ? 'd' : 'g';
+      var bl = info.status === 'danger' ? 'c' : info.status === 'danger' ? 'd' : 'g';
+      var blocked = info.blocked;
+      var row = document.createElement('div');
+      row.className = 'reg-row';
+      row.innerHTML =
+        '<div class="reg-num">' + reg + '</div>' +
+        '<div><div class="reg-name">' + info.name + '<span class="badge ' + bc + '">' + (info.status === 'confirmed' ? 'OK' : info.status === 'danger' ? '!' : '?') + '</span></div>' +
+        '<div class="reg-desc">' + info.desc + '</div></div>' +
+        '<div class="reg-val" id="rv' + reg + '">' + (info.value !== null ? info.value : 'ERR') + '</div>' +
+        '<input class="reg-input"id="ri' + reg + '" type="number" step="any" value="' + (info.value !== null ? info.value : '') + '" data-conv="' + info.conv + '"' + (blocked ? ' disabled' : '') + '>' +
+        '<button class="reg-wbtn" id="rb' + reg + '"' + (blocked ? ' disabled' : '') + '>&#8593;</button>';
+      (function(r) {
+        row.querySelector('.reg-wbtn').onclick = function() { doWrite(r); };
+      })(reg);
+      bodyEl.appendChild(row);
+    }
+    card.appendChild(hdr);
+    card.appendChild(bodyEl);
+    container.appendChild(card);
+  }
+}
+
+// ── Write ──
+function doWrite(reg) {
+  var input = document.getElementById('ri' + reg);
+    var typed = parseFloat(input.value);
+    var conv = input.getAttribute('data-conv');
+    var val;
+    if (conv === 'float') val = Math.round(typed * 54.6);
+    else if (conv === 'dfloat') val = Math.round(typed * 6553);
+    else val = Math.round(typed);
+  if (isNaN(val)) { toast('Invalid value', 'err'); return; }
+  var info = regsData[reg];
+  var name = info ? info.name : 'Register ' + reg;
+  if (!confirm('Write ' + val + ' to ' + name + ' (reg ' + reg + ')?')) return;
+  fetch('/api/write', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ reg: reg, val: val })
+  })
+  .then(function(r) { return r.json(); })
+  .then(function(d) {
+    if (d.ok) {
+        var dispVal = typed;
+        document.getElementById('rv' + reg).textContent = dispVal;
+      toast('Reg ' + reg + ' updated: ' + d.old + ' to ' + d.new, 'ok');
+    } else {
+      toast('Write error: ' + d.error, 'err');
+    }
+  })
+  .catch(function(e) { toast('Error: ' + e.message, 'err'); });
+}
+
+// ── Backup ──
+function doBackup() {
+  if (!isConn) { toast('Not connected', 'err'); return; }
+  toast('Creating backup...', 'info');
+  fetch('/api/backup', { method: 'POST' })
+    .then(function(r) { return r.json(); })
+    .then(function(d) {
+      if (d.ok) toast('Backup saved: ' + d.filename, 'ok');
+      else toast('Backup failed', 'err');
+      loadBkpList();
+    });
+}
+
+function loadBkpList() {
+  fetch('/api/backups')
+    .then(function(r) { return r.json(); })
+    .then(function(d) {
+      var el = document.getElementById('bkplist');
+      if (!d.files.length) { el.innerHTML = '<div style="color:var(--muted);font-size:11px;font-family:\'Share Tech Mono\',monospace;">No backups yet</div>'; return; }
+      el.innerHTML = d.files.map(function(f) {
+        return '<div class="bkp-file"><span>' + f.replace('backup_','').replace('.json','') + '</span>' +
+          '<button class="btn-red" style="padding:3px 8px;font-size:11px;" onclick="doRestore(\'' + f + '\')">RESTORE</button></div>';
+      }).join('');
+    });
+}
+
+function doRestore(filename) {
+  if (!confirm('Restore from ' + filename + '? This overwrites all current settings!')) return;
+  toast('Restoring...', 'info');
+  fetch('/api/restore', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ filename: filename })
+  })
+  .then(function(r) { return r.json(); })
+  .then(function(d) {
+    if (d.ok) { toast('Restored ' + d.restored + ' registers', 'ok'); loadRegs(); }
+    else toast('Restore failed: ' + d.error, 'err');
+  });
+}
+    var logTimer = null;
+    var logSamples = 0;
+
+    function startLog() {
+        if (!isConn) { toast('Not connected', 'err'); return; }
+        fetch('/api/log/start', { method: 'POST' })
+            .then(function (r) { return r.json(); })
+            .then(function (d) {
+                if (d.ok) {
+                    logSamples = 0;
+                    document.getElementById('logStartBtn').style.display = 'none';
+                    document.getElementById('logStopBtn').style.display = '';
+                    toast('Logging started: ' + d.filename, 'ok');
+                    logTimer = setInterval(takeSample, 500);
+                    takeSample();
+                } else {
+                    toast('Failed to start log', 'err');
+                }
+            });
+    }
+
+    function takeSample() {
+        fetch('/api/log/sample', { method: 'POST' })
+            .then(function (r) { return r.json(); })
+            .then(function (d) {
+                if (d.ok) {
+                    logSamples++;
+                    document.getElementById('logStatus').textContent = 'Samples: ' + logSamples;
+                    // Update preview
+                    var regs = [2748, 2749, 2750, 2751, 2752, 2753, 2754, 2755, 2756, 2757, 2758, 2759,
+                        2760, 2761, 2762, 2763, 2764, 2765, 2766, 2767, 2768, 2769, 2770, 2771, 2772, 2773];
+                    var names = ['Status', 'Battery V', 'Weaken CMD', 'Weaken FBK',
+                        'Torque CMD', 'Torque FBK', 'Ctrl Temp', 'Motor Temp',
+                        'Motor Angle', 'Speed RPM', 'Hall Status', 'Throttle V',
+                        '2760', '2761', '2762', '2763', '2764', '2765', '2766', '2767',
+                        '2768', '2769', '2770', '2771', '2772', '2773'];
+                    var html = '';
+                    for (var i = 0; i < d.values.length; i++) {
+                        html += '<div style="padding:6px 8px;background:rgba(0,212,255,0.04);border:1px solid var(--border);border-radius:3px;">' +
+                            '<div style="font-size:10px;color:var(--muted);">' + names[i] + '</div>' +
+                            '<div style="color:var(--accent);font-size:14px;">' + (d.values[i] || '--') + '</div>' +
+                            '</div>';
+                    }
+                    document.getElementById('logPreview').innerHTML = html;
+                }
+            });
+    }
+
+    function stopLog() {
+        clearInterval(logTimer);
+        fetch('/api/log/stop', { method: 'POST' })
+            .then(function (r) { return r.json(); })
+            .then(function (d) {
+                document.getElementById('logStartBtn').style.display = '';
+                document.getElementById('logStopBtn').style.display = 'none';
+                document.getElementById('logStatus').textContent = 'Saved ' + logSamples + ' samples';
+                toast('Log saved to Desktop/Sabvoton Logs', 'ok');
+            });
+    }
+
+</script>
+</body>
+</html>
