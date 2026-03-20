@@ -1,6 +1,6 @@
 # MQCOM-software
 
-Web-based tool to read, edit, backup and restore Sabvoton (MQCON/MQCOM) controller registers without the official desktop software.
+Web-based tool to read, edit, backup and restore Sabvoton (MQCOM) controller registers without the official desktop software.
 
 ## Features
 
@@ -21,7 +21,7 @@ Web-based tool to read, edit, backup and restore Sabvoton (MQCON/MQCOM) controll
 ## Requirements
 
 - Windows (launcher is a `.bat` file).
-- Python 3.9+ recommended.
+- Python 3.9+ required (earlier Python 3 versions are not supported or tested).
 - Google Chrome installed (launcher uses `chrome.exe`).
 - USB-to-serial connection to the controller.
 
